@@ -1,3 +1,0 @@
-[submodule "References/toml-zig"]
-	path = References/toml-zig
-	url = https://github.com/jassielof/toml-zig
