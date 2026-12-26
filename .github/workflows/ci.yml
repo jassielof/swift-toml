@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-linux:
+    name: Test (Linux, Swift ${{ matrix.swift }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        swift: ["6.0", "6.1", "6.2"]
+    container: swift:${{ matrix.swift }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: swift build --build-tests
+      - name: Test
+        run: swift test
+
+  test-macos:
+    name: Test (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: swift build --build-tests
+      - name: Test
+        run: swift test
+
+  test-windows:
+    name: Test (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: compnerd/gha-setup-swift@main
+        with:
+          branch: swift-6.1-release
+          tag: 6.1-RELEASE
+      - name: Build
+        run: swift build --build-tests
+      - name: Test
+        run: swift test
+
+  toml-test:
+    name: toml-test (TOML ${{ matrix.toml }})
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    strategy:
+      fail-fast: false
+      matrix:
+        toml: ["1.0", "1.1"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Go
+        run: apt-get update && apt-get install -y golang-go git ca-certificates
+      - name: Install toml-test
+        run: |
+          GOBIN=/usr/local/bin go install github.com/toml-lang/toml-test/v2/cmd/toml-test@latest
+      - name: Build conformance executables
+        run: |
+          swift build -c release --product toml-test-decoder
+          swift build -c release --product toml-test-encoder
+      - name: Run the official toml-test suite
+        run: |
+          BIN="$(swift build -c release --show-bin-path)"
+          toml-test test -toml ${{ matrix.toml }} \
+            -decoder "$BIN/toml-test-decoder --toml ${{ matrix.toml }}" \
+            -encoder "$BIN/toml-test-encoder" \
+            -color never
+
+  docs:
+    name: Build documentation
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate static DocC site
+        run: |
+          swift package --allow-writing-to-directory ./docs \
+            generate-documentation \
+            --enable-experimental-combined-documentation \
+            --target TOML --target TOMLCore --target TOMLCoding \
+            --disable-indexing --transform-for-static-hosting \
+            --hosting-base-path "${{ github.event.repository.name }}" --output-path ./docs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docs
+          path: docs
