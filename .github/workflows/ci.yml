@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -83,6 +85,7 @@ jobs:
 
   docs:
     name: Build documentation
+    needs: [test-linux, test-macos, test-windows, toml-test]
     runs-on: ubuntu-latest
     container: swift:6.2
     steps:
@@ -95,7 +98,19 @@ jobs:
             --target TOML --target TOMLCore --target TOMLCoding \
             --disable-indexing --transform-for-static-hosting \
             --hosting-base-path "${{ github.event.repository.name }}" --output-path ./docs
-      - uses: actions/upload-artifact@v4
+          echo '<meta http-equiv="refresh" content="0; url=documentation/toml/">' > docs/index.html
+      - uses: actions/upload-pages-artifact@v3
         with:
-          name: docs
           path: docs
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: docs
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
