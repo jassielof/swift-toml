@@ -1,7 +1,5 @@
 # TOML
 
-[![CI](https://github.com/jassielof/swift-toml/actions/workflows/ci.yml/badge.svg)](https://github.com/jassielof/swift-toml/actions/workflows/ci.yml)
-
 A fast, strict, spec-compliant [TOML](https://toml.io) 1.0 / 1.1 library for Swift 6.
 
 ## Modules
