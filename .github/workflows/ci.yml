@@ -99,7 +99,7 @@ jobs:
             --disable-indexing --transform-for-static-hosting \
             --hosting-base-path "${{ github.event.repository.name }}" --output-path ./docs
           echo '<meta http-equiv="refresh" content="0; url=documentation/toml/">' > docs/index.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: docs
 
