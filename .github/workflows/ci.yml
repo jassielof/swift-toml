@@ -26,7 +26,7 @@ jobs:
         swift: ["6.0", "6.1", "6.2"]
     container: swift:${{ matrix.swift }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build
         run: swift build --build-tests
       - name: Test
@@ -36,7 +36,7 @@ jobs:
     name: Test (macOS)
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build
         run: swift build --build-tests
       - name: Test
@@ -46,7 +46,7 @@ jobs:
     name: Test (Windows)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: compnerd/gha-setup-swift@main
         with:
           branch: swift-6.1-release
@@ -65,7 +65,7 @@ jobs:
       matrix:
         toml: ["1.0", "1.1"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Go
         run: apt-get update && apt-get install -y golang-go git ca-certificates
       - name: Install toml-test
@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     container: swift:6.2
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Generate static DocC site
         run: |
           swift package --allow-writing-to-directory ./docs \
